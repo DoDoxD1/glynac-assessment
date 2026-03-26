@@ -5,19 +5,24 @@ from models.customer import Customer
 from services.ingestion import ingest_customers
 import uvicorn
 
-app = FastAPI(title="Customer Data Pipeline")
+app = FastAPI(
+    title="Customer Data Pipeline",
+    description="API for ingesting and querying customer data",
+    version="1.0.0",
+    docs_url="/apidocs/"
+)
 
 # Initialize database on startup
 @app.on_event("startup")
 def startup_event():
     init_db()
 
-@app.get("/")
+@app.get("/", summary="Root endpoint", tags=["System"])
 def root():
-    """Root endpoint"""
+    """Returns basic API information"""
     return {"message": "Customer Data Pipeline API", "version": "1.0"}
 
-@app.post("/api/ingest")
+@app.post("/api/ingest", summary="Ingest customer data", tags=["Ingestion"])
 def ingest_data(db: Session = Depends(get_db)):
     """
     Fetch all data from Flask mock server and upsert into PostgreSQL
@@ -41,7 +46,7 @@ def ingest_data(db: Session = Depends(get_db)):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Ingestion failed: {str(e)}")
 
-@app.get("/api/customers")
+@app.get("/api/customers", summary="Get paginated list of customers", tags=["Customers"])
 def get_customers(
     page: int = 1,
     limit: int = 10,
@@ -78,7 +83,7 @@ def get_customers(
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
-@app.get("/api/customers/{customer_id}")
+@app.get("/api/customers/{customer_id}", summary="Get single customer by ID", tags=["Customers"])
 def get_customer(customer_id: str, db: Session = Depends(get_db)):
     """
     Get single customer by ID
@@ -93,7 +98,7 @@ def get_customer(customer_id: str, db: Session = Depends(get_db)):
     
     return customer.to_dict()
 
-@app.get("/api/health")
+@app.get("/api/health", summary="Health check endpoint", tags=["Health"])
 def health_check():
     """Health check endpoint"""
     return {

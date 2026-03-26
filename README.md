@@ -258,6 +258,7 @@ CREATE TABLE customers (
 - ✅ 404 error handling for missing customers
 - ✅ Health check endpoint
 - ✅ Dockerized with requirements.txt
+- ✅ Auto-generated Swagger Documentation at /apidocs/
 
 ### FastAPI Pipeline
 - ✅ SQLAlchemy ORM models
@@ -321,8 +322,12 @@ ports:
 
 FastAPI provides automatic interactive API documentation:
 
-- **Swagger UI**: http://localhost:8000/docs
+- **Swagger UI**: http://localhost:8000/apidocs/
 - **ReDoc**: http://localhost:8000/redoc
+
+Flask Mock Server provides Swagger API documentation:
+
+- **Swagger UI**: http://localhost:5000/apidocs/
 
 ## Stopping Services
 

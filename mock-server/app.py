@@ -1,8 +1,10 @@
 from flask import Flask, jsonify, request
+from flasgger import Swagger
 import json
 import os
 
 app = Flask(__name__)
+swagger = Swagger(app)
 
 # Load customer data from JSON file
 def load_customers():
@@ -14,7 +16,12 @@ CUSTOMERS = load_customers()
 
 @app.route('/api/health', methods=['GET'])
 def health_check():
-    """Health check endpoint"""
+    """Health check endpoint
+    ---
+    responses:
+      200:
+        description: Returns status healthy
+    """
     return jsonify({
         'status': 'healthy',
         'service': 'flask-mock-server'
@@ -22,7 +29,25 @@ def health_check():
 
 @app.route('/api/customers', methods=['GET'])
 def get_customers():
-    """Get paginated list of customers"""
+    """Get paginated list of customers
+    ---
+    parameters:
+      - name: page
+        in: query
+        type: integer
+        required: false
+        default: 1
+      - name: limit
+        in: query
+        type: integer
+        required: false
+        default: 10
+    responses:
+      200:
+        description: A list of customers
+      400:
+        description: Invalid pagination parameters
+    """
     try:
         # Get pagination parameters
         page = int(request.args.get('page', 1))
@@ -58,7 +83,20 @@ def get_customers():
 
 @app.route('/api/customers/<customer_id>', methods=['GET'])
 def get_customer(customer_id):
-    """Get single customer by ID"""
+    """Get single customer by ID
+    ---
+    parameters:
+      - name: customer_id
+        in: path
+        type: string
+        required: true
+        description: The ID of the customer
+    responses:
+      200:
+        description: Customer details
+      404:
+        description: Customer not found
+    """
     customer = next((c for c in CUSTOMERS if c['customer_id'] == customer_id), None)
     
     if customer:
